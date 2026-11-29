@@ -7,14 +7,28 @@ public class Main {
 
    public static void leitor(String path) throws IOException {
     try (BufferedReader buffRead = new BufferedReader(new FileReader(path))) {
-        
         String linha;
 
+       double[] myFunctionNumbers = new double[myArray.length];
+        int contador = 0;
         while ((linha = buffRead.readLine()) != null) {
-            System.out.println(linha.charAt(1));
+            if(contador == 0){
+                String [] myArray = linha.trim().split("\\s+");   
+                for (int i = 0; i< (myArray.length);i++ ) {
+                    myFunctionNumbers[i] = Double.parseDouble(myArray[i]);
+                    System.out.println(myFunctionNumbers[i]);
+                }
+                
+            }
+            //else System.out.println(linha);
+            contador++;
         }
+        
     }
-}
+    
+
+    }
+
 
 
     public static void main(String[] args){
