@@ -2,13 +2,14 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
 public class Main {
 
 
-   public static void leitor(String path) throws IOException {
+   public static Problema leitor(String path) throws IOException{
     try (BufferedReader buffRead = new BufferedReader(new FileReader(path))) {
         
         String linha;
@@ -63,35 +64,10 @@ public class Main {
 
             contador++;
         }
-        if(myFunctionNumbers == null){
-            System.out.println("arquivo vazio");
-            return;
-        }
-        System.out.println("Coeficientes da função objetivo:");
-        for (double coeficiente : myFunctionNumbers) {
-            System.out.println(coeficiente);
-        }
-
-        for (int i = 0; i < listaCoeficientes.size(); i++) {
-            System.out.println("Restrição " + (i + 1));
-
-            for (double coeficiente : listaCoeficientes.get(i)) {
-                System.out.println(coeficiente);
-            }
-
-            System.out.println("Operador: " + listaOperadores.get(i));
-            System.out.println("Lado direito: " + listaLadosDireitos.get(i));
-        }
-    
-        
+        return new Problema(myFunctionNumbers,listaCoeficientes,listaOperadores,listaLadosDireitos);
         
     }
-
-    
-    
-    }
-
-
+}
 
     public static void main(String[] args){
 
@@ -99,7 +75,19 @@ public class Main {
         
 
         try {
-           Main.leitor(path); 
+           Problema p = leitor(path); 
+
+           System.out.println("Função objetivo: " + Arrays.toString(p.getFuncaoObjetivo()));
+
+        for (double[] restricao : p.getListaCoeficientes()) {
+            System.out.println(Arrays.toString(restricao));
+        }
+
+        System.out.println("Operadores: " + p.getListaOperadores());
+        System.out.println("Lado direito: " + p.getListaLadosDireitos());
+        System.out.println("Lado Direito: "+ p.getListaLadosDireitos());
+           
+
         } catch (IOException e) {
             System.out.println("Não foi possível carregar o arquivo pois: " + e.getMessage());
         }
