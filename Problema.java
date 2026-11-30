@@ -49,6 +49,28 @@ public class Problema {
         this.listaLadosDireitos = listaLadosDireitos;
     }
 
+    public void normalizarRestricoes() {
+    for (int i= 0; i< listaLadosDireitos.size(); i++) {
+        double ladoDireito = listaLadosDireitos.get(i);
 
+        if (ladoDireito<0) {
+            double[] coeficientes= listaCoeficientes.get(i);
+
+            for (int j = 0; j<coeficientes.length;j++) {
+                coeficientes[j] *= -1;
+            }
+
+            listaLadosDireitos.set(i, ladoDireito * -1);
+
+            String operador = listaOperadores.get(i);
+
+            if (operador.equals("<=")) {
+                listaOperadores.set(i, ">=");
+            } else if (operador.equals(">=")) {
+                listaOperadores.set(i, "<=");
+            }
+        }
+    }
+}
 
 }
