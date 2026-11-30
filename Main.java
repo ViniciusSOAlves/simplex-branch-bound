@@ -8,6 +8,27 @@ import java.util.List;
 
 public class Main {
 
+    private static final double EPSILON = 1e-9;
+
+    private static int encontrarColunaQueEntra(double[][] tableau) {
+        int linhaObjetivo = tableau.length - 1;
+        int colunaB = tableau[linhaObjetivo].length - 1;
+
+        int colunaEscolhida = -1;
+        double menorValor = 0;
+
+        for (int j = 0; j < colunaB; j++) {
+            double valorAtual = tableau[linhaObjetivo][j];
+
+            if (valorAtual < menorValor - EPSILON) {
+                menorValor = valorAtual;
+                colunaEscolhida = j;
+            }
+        }
+
+        return colunaEscolhida;
+    }
+
     public static Problema leitor(String path) throws IOException {
         try (BufferedReader buffRead = new BufferedReader(new FileReader(path))) {
 
@@ -65,6 +86,55 @@ public class Main {
             return new Problema(myFunctionNumbers, listaCoeficientes, listaOperadores, listaLadosDireitos);
 
         }
+    }
+
+    private static int encontrarLinhaQueSai(double[][] tableau, int colunaQueEntra) {
+        int linhaObjetivo = tableau.length - 1;
+        int colunaB = tableau[0].length - 1;
+
+        int linhaEscolhida = -1;
+        double menorRazao = Double.POSITIVE_INFINITY;
+
+        for (int i = 0; i < linhaObjetivo; i++) {
+            double coeficiente = tableau[i][colunaQueEntra];
+
+            if (coeficiente > EPSILON) {
+                double razao = tableau[i][colunaB] / coeficiente;
+
+                if (razao >= -EPSILON && razao < menorRazao) {
+                    menorRazao = razao;
+                    linhaEscolhida = i;
+                }
+            }
+        }
+
+        return linhaEscolhida;
+    }
+
+    private static void pivotar(double[][] tableau,List<String> base,List<String> nomesColunas,int linhaPivo,int colunaPivo) {
+
+        String variavelEntrante = nomesColunas.get(colunaPivo);
+        String variavelSainte = base.get(linhaPivo);
+        double elementoPivo = tableau[linhaPivo][colunaPivo];
+
+        System.out.println("Entra na base: " + variavelEntrante);
+        System.out.println("Sai da base: " + variavelSainte);
+
+        for (int j = 0; j< tableau[linhaPivo].length; j++) {
+            tableau[linhaPivo][j] /= elementoPivo;
+        }
+
+        for (int i = 0; i< tableau.length;i++) {
+            if (i != linhaPivo) {
+                double fator= tableau[i][colunaPivo];
+
+                for (int j = 0; j < tableau[i].length; j++) {
+                    tableau[i][j] -= fator * tableau[linhaPivo][j];
+                }
+            }
+        }
+
+        base.set(linhaPivo, variavelEntrante);
     }
 
     public static void main(String[] args) {
@@ -154,8 +224,6 @@ public class Main {
                 System.out.println(Arrays.toString(linha));
             }
 
-
-
             //isso aqui eh uma maneira de fazer as substituicoes para Zmax = somatorio de -ai
             double[][] tableauFaseI
                     = new double[quantidadeRestricoes + 1][quantidadeColunas];
@@ -194,10 +262,45 @@ public class Main {
             for (double[] linha : tableauFaseI) {
                 System.out.println(Arrays.toString(linha));
             }
-            int linhas = m + 1;
+           
 
-            System.out.println("linhas: " + linhas);
+            System.out.println("\n\n");
 
+            List<String> base = new ArrayList<>();
+
+            for (int i = 0; i < quantidadeRestricoes; i++) {
+                String operador = p.getListaOperadores().get(i);
+
+                if (operador.equals("<=")) {
+                    base.add("f" + (i + 1));
+                } else if (operador.equals(">=")) {
+                    base.add("a" + (i + 1));
+                }
+            }
+
+            int colunaQueEntra = encontrarColunaQueEntra(tableauFaseI);
+
+            if (colunaQueEntra == -1) {
+                System.out.println("O tableau já está ótimo.");
+            } else {
+                int linhaQueSai = encontrarLinhaQueSai(tableauFaseI, colunaQueEntra);
+
+                if (linhaQueSai == -1) {
+                    System.out.println("Não foi encontrada uma linha para o pivô.");
+                } else {
+                    pivotar(
+                            tableauFaseI,
+                            base,
+                            nomesColunas,
+                            linhaQueSai,
+                            colunaQueEntra
+                    );
+
+                    for (double[] linha : tableauFaseI) {
+                        System.out.println(Arrays.toString(linha));
+                    }
+                }
+            }
         } catch (IOException e) {
             System.out.println("Não foi possível carregar o arquivo pois: " + e.getMessage());
         }
