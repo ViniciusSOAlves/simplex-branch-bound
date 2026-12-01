@@ -111,7 +111,7 @@ public class Main {
         return linhaEscolhida;
     }
 
-    private static void pivotar(double[][] tableau,List<String> base,List<String> nomesColunas,int linhaPivo,int colunaPivo) {
+    private static void pivotar(double[][] tableau, List<String> base, List<String> nomesColunas, int linhaPivo, int colunaPivo) {
 
         String variavelEntrante = nomesColunas.get(colunaPivo);
         String variavelSainte = base.get(linhaPivo);
@@ -120,13 +120,13 @@ public class Main {
         System.out.println("Entra na base: " + variavelEntrante);
         System.out.println("Sai da base: " + variavelSainte);
 
-        for (int j = 0; j< tableau[linhaPivo].length; j++) {
+        for (int j = 0; j < tableau[linhaPivo].length; j++) {
             tableau[linhaPivo][j] /= elementoPivo;
         }
 
-        for (int i = 0; i< tableau.length;i++) {
+        for (int i = 0; i < tableau.length; i++) {
             if (i != linhaPivo) {
-                double fator= tableau[i][colunaPivo];
+                double fator = tableau[i][colunaPivo];
 
                 for (int j = 0; j < tableau[i].length; j++) {
                     tableau[i][j] -= fator * tableau[linhaPivo][j];
@@ -137,15 +137,17 @@ public class Main {
         base.set(linhaPivo, variavelEntrante);
     }
 
-    public static void main(String[] args) {
+       public static void main(String[] args) {
 
         String path = "arquivo.txt";
 
         try {
 
+            //aqui le o problema e normaliza as restricoes
             Problema p = leitor(path);
             p.normalizarRestricoes();
 
+            //aqui monta os nomes das colunas do tableau
             List<String> nomesColunas = new ArrayList<>();
 
             for (int i = 0; i < p.getFuncaoObjetivo().length; i++) {
@@ -170,6 +172,7 @@ public class Main {
             System.out.println(nomesColunas);
             System.out.println("Quantidade de colunas: " + nomesColunas.size());
 
+            //aqui conta quantas variaveis e restricoes tem no problema
             int n = p.getFuncaoObjetivo().length;
 
             int m = p.getListaOperadores().size();
@@ -188,6 +191,7 @@ public class Main {
             int quantidadeRestricoes = p.getListaOperadores().size();
             int quantidadeColunas = nomesColunas.size();
 
+            //aqui cria a matriz com os coeficientes das restricoes
             double[][] matrizRestricoes
                     = new double[quantidadeRestricoes][quantidadeColunas];
 
@@ -224,7 +228,7 @@ public class Main {
                 System.out.println(Arrays.toString(linha));
             }
 
-            //isso aqui eh uma maneira de fazer as substituicoes para Zmax = somatorio de -ai
+            //aqui monta o tableau da fase I
             double[][] tableauFaseI
                     = new double[quantidadeRestricoes + 1][quantidadeColunas];
 
@@ -247,6 +251,7 @@ public class Main {
                 }
             }
 
+            //isso aqui eh uma maneira de fazer as substituicoes para Zmax = somatorio de -ai
             if (temArtificial) {
                 for (int i = 0; i < quantidadeRestricoes; i++) {
                     String operador = p.getListaOperadores().get(i);
@@ -262,10 +267,10 @@ public class Main {
             for (double[] linha : tableauFaseI) {
                 System.out.println(Arrays.toString(linha));
             }
-           
 
             System.out.println("\n\n");
 
+            //aqui identifica quais variaveis comecam na base
             List<String> base = new ArrayList<>();
 
             for (int i = 0; i < quantidadeRestricoes; i++) {
@@ -278,16 +283,28 @@ public class Main {
                 }
             }
 
-            int colunaQueEntra = encontrarColunaQueEntra(tableauFaseI);
+            //aqui repete os pivos ate chegar no tableau otimo da fase I
+            if (temArtificial) {
+                int iteracao = 0;
 
-            if (colunaQueEntra == -1) {
-                System.out.println("O tableau já está ótimo.");
-            } else {
-                int linhaQueSai = encontrarLinhaQueSai(tableauFaseI, colunaQueEntra);
+                while (true) {
+                    int colunaQueEntra = encontrarColunaQueEntra(tableauFaseI);
 
-                if (linhaQueSai == -1) {
-                    System.out.println("Não foi encontrada uma linha para o pivô.");
-                } else {
+                    if (colunaQueEntra == -1) {
+                        System.out.println("Tableau ótimo da Fase I.");
+                        break;
+                    }
+
+                    int linhaQueSai = encontrarLinhaQueSai(
+                            tableauFaseI,
+                            colunaQueEntra
+                    );
+
+                    if (linhaQueSai == -1) {
+                        System.out.println("Erro: não foi encontrada linha para o pivô da Fase I.");
+                        return;
+                    }
+
                     pivotar(
                             tableauFaseI,
                             base,
@@ -296,14 +313,29 @@ public class Main {
                             colunaQueEntra
                     );
 
+                    iteracao++;
+                    System.out.println("Tableau da Fase I após a iteração " + iteracao);
+
                     for (double[] linha : tableauFaseI) {
                         System.out.println(Arrays.toString(linha));
                     }
                 }
+
+                //aqui verifica se o problema ficou viavel depois da fase I
+                double valorZa = tableauFaseI[linhaObjetivo][colunaB];
+
+                if (Math.abs(valorZa) > EPSILON) {
+                    System.out.println("Problema inviável. Valor final de Za: " + valorZa);
+                    return;
+                }
+
+                System.out.println("Fase I concluída: problema viável.");
+            } else {
+                System.out.println("Fase I dispensada: não há variáveis artificiais.");
             }
+            
         } catch (IOException e) {
             System.out.println("Não foi possível carregar o arquivo pois: " + e.getMessage());
         }
-
     }
 }
