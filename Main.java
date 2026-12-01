@@ -129,7 +129,7 @@ public class Main {
                 double fator = tableau[i][colunaPivo];
 
                 for (int j = 0; j < tableau[i].length; j++) {
-                    tableau[i][j] -= fator * tableau[linhaPivo][j];
+                    tableau[i][j] -= fator * tableau[linhaPivo][j]; //operacoes entre as linhas para zerar as linhas pivo
                 }
             }
         }
@@ -333,6 +333,191 @@ public class Main {
             } else {
                 System.out.println("Fase I dispensada: não há variáveis artificiais.");
             }
+
+
+
+
+            // FASE II
+                        //aqui tira da base as variaveis artificiais que ainda sobraram
+            int i = 0;
+
+            while (i < base.size()) {
+                if (base.get(i).startsWith("a")) {
+                    int colunaQueEntra = -1;
+
+                    for (int j = 0; j < nomesColunas.size() - 1; j++) {
+                        String nomeColuna = nomesColunas.get(j);
+
+                        if (nomeColuna.startsWith("a")) {
+                            continue;
+                        }
+
+                        if (base.contains(nomeColuna)) {
+                            continue;
+                        }
+
+                        if (Math.abs(tableauFaseI[i][j]) > EPSILON) {
+                            colunaQueEntra = j;
+                            break;
+                        }
+                    }
+
+                    if (colunaQueEntra != -1) {
+                        pivotar(
+                                tableauFaseI,
+                                base,
+                                nomesColunas,
+                                i,
+                                colunaQueEntra
+                        );
+
+                        i++;
+                    } else {
+                        int colunaBAtual = nomesColunas.indexOf("b");
+
+                        if (Math.abs(tableauFaseI[i][colunaBAtual]) > EPSILON) {
+                            throw new IllegalStateException(
+                                    "A variavel artificial ficou na base com valor diferente de zero."
+                            );
+                        }
+
+                        //aqui remove a linha redundante do tableau
+                        int ultimaLinha = tableauFaseI.length - 1;
+                        double[][] tableauSemLinha
+                                = new double[tableauFaseI.length - 1][tableauFaseI[0].length];
+
+                        int linhaDestino = 0;
+
+                        for (int linhaOrigem = 0; linhaOrigem < ultimaLinha; linhaOrigem++) {
+                            if (linhaOrigem != i) {
+                                System.arraycopy(
+                                        tableauFaseI[linhaOrigem],
+                                        0,
+                                        tableauSemLinha[linhaDestino],
+                                        0,
+                                        tableauFaseI[linhaOrigem].length
+                                );
+
+                                linhaDestino++;
+                            }
+                        }
+
+                        System.arraycopy(
+                                tableauFaseI[ultimaLinha],
+                                0,
+                                tableauSemLinha[tableauSemLinha.length - 1],
+                                0,
+                                tableauFaseI[ultimaLinha].length
+                        );
+
+                        tableauFaseI = tableauSemLinha;
+                        base.remove(i);
+                    }
+                } else {
+                    i++;
+                }
+            }
+
+            //aqui monta os nomes das colunas da fase II sem as artificiais
+            List<String> nomesColunasFaseII = new ArrayList<>();
+
+            for (String nomeColuna : nomesColunas) {
+                if (!nomeColuna.startsWith("a")) {
+                    nomesColunasFaseII.add(nomeColuna);
+                }
+            }
+
+            //aqui monta o tableau da fase II sem as colunas artificiais
+            double[][] tableauFaseII
+                    = new double[tableauFaseI.length][nomesColunasFaseII.size()];
+
+            for (int linha = 0; linha < tableauFaseI.length; linha++) {
+                for (int j = 0; j < nomesColunasFaseII.size(); j++) {
+                    int colunaOriginal = nomesColunas.indexOf(nomesColunasFaseII.get(j));
+                    tableauFaseII[linha][j] = tableauFaseI[linha][colunaOriginal];
+                }
+            }
+
+            int linhaObjetivoFaseII = tableauFaseII.length - 1;
+            int colunaBFaseII = nomesColunasFaseII.indexOf("b");
+
+            //aqui monta a linha da funcao objetivo original para Zmax
+            for (int j = 0; j < tableauFaseII[linhaObjetivoFaseII].length; j++) {
+                tableauFaseII[linhaObjetivoFaseII][j] = 0;
+            }
+
+            for (int j = 0; j < p.getFuncaoObjetivo().length; j++) {
+                int colunaX = nomesColunasFaseII.indexOf("x" + (j + 1));
+
+                tableauFaseII[linhaObjetivoFaseII][colunaX]
+                        = -p.getFuncaoObjetivo()[j];
+            }
+
+            //aqui ajusta a linha do Z conforme as variaveis que estao na base
+            for (int linha = 0; linha < base.size(); linha++) {
+                int colunaBase = nomesColunasFaseII.indexOf(base.get(linha));
+
+                if (colunaBase == -1) {
+                    throw new IllegalStateException(
+                            "Nao foi encontrada a coluna da variavel basica: " + base.get(linha)
+                    );
+                }
+
+                double fator = tableauFaseII[linhaObjetivoFaseII][colunaBase];
+
+                for (int j = 0; j < tableauFaseII[linha].length; j++) {
+                    tableauFaseII[linhaObjetivoFaseII][j]
+                            -= fator * tableauFaseII[linha][j];
+                }
+            }
+
+            System.out.println("Tableau inicial da Fase II");
+
+            for (double[] linha : tableauFaseII) {
+                System.out.println(Arrays.toString(linha));
+            }
+
+            //aqui repete os pivos ate chegar no tableau otimo da fase II
+            int iteracaoFaseII = 0;
+
+            while (true) {
+                int colunaQueEntra = encontrarColunaQueEntra(tableauFaseII);
+
+                if (colunaQueEntra == -1) {
+                    System.out.println("Tableau otimo da Fase II.");
+                    break;
+                }
+
+                int linhaQueSai = encontrarLinhaQueSai(
+                        tableauFaseII,
+                        colunaQueEntra
+                );
+
+                if (linhaQueSai == -1) {
+                    System.out.println("Problema ilimitado na Fase II.");
+                    return;
+                }
+
+                pivotar(
+                        tableauFaseII,
+                        base,
+                        nomesColunasFaseII,
+                        linhaQueSai,
+                        colunaQueEntra
+                );
+
+                iteracaoFaseII++;
+                System.out.println("Tableau da Fase II apos a iteracao " + iteracaoFaseII);
+
+                for (double[] linha : tableauFaseII) {
+                    System.out.println(Arrays.toString(linha));
+                }
+            }
+
+            //aqui pega e mostra o valor final de Z
+            double valorZ = tableauFaseII[linhaObjetivoFaseII][colunaBFaseII];
+
+            System.out.println("Valor final de Z: " + valorZ);
             
         } catch (IOException e) {
             System.out.println("Não foi possível carregar o arquivo pois: " + e.getMessage());
