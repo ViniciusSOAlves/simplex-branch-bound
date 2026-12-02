@@ -94,11 +94,7 @@ public class Problema {
     }
 
     //aqui adiciona uma restricao nova ao problema
-    public void adicionarRestricao(
-            double[] coeficientes,
-            String operador,
-            double ladoDireito
-    ) {
+    public void adicionarRestricao(double[] coeficientes,String operador,double ladoDireito) {
         if (coeficientes.length != funcaoObjetivo.length) {
             throw new IllegalArgumentException(
                     "A restricao precisa ter um coeficiente para cada variavel."
@@ -110,4 +106,6 @@ public class Problema {
         listaLadosDireitos.add(ladoDireito);
     }
 
+
+    
 }

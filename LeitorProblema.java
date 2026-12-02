@@ -59,10 +59,7 @@ public class LeitorProblema {
             String operador = termosRestricao[funcaoObjetivo.length];
 
             if (!operador.equals("<=") && !operador.equals(">=")) {
-                throw new IllegalArgumentException(
-                        "Operador invalido na linha " + (i + 1)
-                                + ": " + operador
-                );
+                throw new IllegalArgumentException("Operador invalido na linha " + (i + 1)+ ": " + operador);
             }
 
             double ladoDireito = Double.parseDouble(
@@ -74,11 +71,6 @@ public class LeitorProblema {
             listaLadosDireitos.add(ladoDireito);
         }
 
-        return new Problema(
-                funcaoObjetivo,
-                listaCoeficientes,
-                listaOperadores,
-                listaLadosDireitos
-        );
+        return new Problema(funcaoObjetivo,listaCoeficientes,listaOperadores,listaLadosDireitos);
     }
 }

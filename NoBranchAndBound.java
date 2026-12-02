@@ -5,12 +5,7 @@ public class NoBranchAndBound {
     private final String restricaoGeradora;
     private final Problema problema;
 
-    public NoBranchAndBound(
-            int numero,
-            int numeroPai,
-            String restricaoGeradora,
-            Problema problema
-    ) {
+    public NoBranchAndBound(int numero,int numeroPai,String restricaoGeradora,Problema problema) {
         this.numero = numero;
         this.numeroPai = numeroPai;
         this.restricaoGeradora = restricaoGeradora;

@@ -312,12 +312,7 @@ public class Simplex {
 
 
     //aqui mostra o modelo transformado do no
-    private void imprimirModeloTransformado(
-            int numeroNo,
-            List<String> nomesColunas,
-            double[][] matrizRestricoes,
-            double[] funcaoObjetivo
-    ) {
+    private void imprimirModeloTransformado(int numeroNo,List<String> nomesColunas,double[][] matrizRestricoes,double[] funcaoObjetivo) {
         System.out.println("Modelo transformado do no " + numeroNo);
 
         StringBuilder objetivo = new StringBuilder("Max Z = ");
@@ -483,10 +478,7 @@ public class Simplex {
     }
 
     //aqui escolhe qual linha vai sair usando o teste da razao
-    private int encontrarLinhaQueSai(
-            double[][] tableau,
-            int colunaQueEntra
-    ) {
+    private int encontrarLinhaQueSai(double[][] tableau,int colunaQueEntra) {
         int linhaObjetivo = tableau.length - 1;
         int colunaB = tableau[0].length - 1;
 
@@ -528,7 +520,8 @@ public class Simplex {
                 double fator = tableau[i][colunaPivo];
 
                 for (int j = 0; j < tableau[i].length; j++) {
-                    tableau[i][j] -= fator * tableau[linhaPivo][j];
+                    tableau[i][j] -= fator * tableau[linhaPivo][j]; //operando linhas para zerar os coeficientes do coluna pivo
+
                 }
             }
         }

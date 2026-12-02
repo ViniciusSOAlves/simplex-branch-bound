@@ -8,10 +8,7 @@ public class BranchAndBound {
     private final Simplex simplex;
     private final boolean exibirTableauxIntermediarios;
 
-    public BranchAndBound(
-            Simplex simplex,
-            boolean exibirTableauxIntermediarios
-    ) {
+    public BranchAndBound(Simplex simplex,boolean exibirTableauxIntermediarios) {
         this.simplex = simplex;
         this.exibirTableauxIntermediarios = exibirTableauxIntermediarios;
     }
@@ -37,7 +34,7 @@ public class BranchAndBound {
         //aqui analisa os nos que ainda estao ativos
         while (!nosAtivos.isEmpty()) {
             NoBranchAndBound noAtual
-                    = nosAtivos.remove(nosAtivos.size() - 1);
+                    = nosAtivos.remove(nosAtivos.size() - 1); //aqui demonstra uma abordadagem para a direita que foi
 
             System.out.println();
             System.out.println("Analisando o no " + noAtual.getNumero());

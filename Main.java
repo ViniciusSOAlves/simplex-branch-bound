@@ -2,10 +2,10 @@ import java.io.IOException;
 
 public class Main {
 
-    private static final boolean EXIBIR_TABLEAUX_INTERMEDIARIOS = true;
+    private static final boolean EXIBIR_TABLEAUX_INTERMEDIARIOS = false;
 
     public static void main(String[] args) {
-        String caminho = "./arquivos/modelo1.txt";
+        String caminho = "./arquivos/modelo7.txt";
 
         try {
             // aqui le o problema do arquivo
